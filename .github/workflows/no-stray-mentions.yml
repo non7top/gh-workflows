@@ -1,0 +1,28 @@
+name: no-stray-mentions
+
+# Fails a pull request when a commit message or the PR title holds an @login
+# mention that GitHub would list as a release contributor. Wraps
+# non7top/no-stray-mentions so callers need no checkout or fetch-depth setup.
+on:
+  workflow_call:
+    inputs:
+      check-pr-title:
+        description: Also check the pull request title
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  no-stray-mentions:
+    runs-on: ubuntu-latest
+    steps:
+      # The action lists commits with git rev-list, which needs full history.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: non7top/no-stray-mentions@27ec9947305d31091e08e910fb2b79df0063015d # v1.0.0
+        with:
+          check-pr-title: ${{ inputs.check-pr-title }}
